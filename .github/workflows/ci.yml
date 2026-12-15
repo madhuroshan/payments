@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - staging
+      - pre-staging
+  pull_request:
+    branches:
+      - staging
+      - pre-staging
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: payments
+          POSTGRES_PASSWORD: payments
+          POSTGRES_DB: wallet
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U payments -d wallet"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      DB_URL: postgres://payments:payments@localhost:5432/wallet?sslmode=disable
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Generate sqlc code
+        run: make generate
+      - name: Apply database migrations
+        run: make migrate-up
+      - name: Test
+        run: go test ./...
+      - name: Vet
+        run: go vet ./...

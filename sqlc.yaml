@@ -18,7 +18,7 @@ sql:
             nullable: true
             go_type:
               import: github.com/google/uuid
-              name: UUID
+              type: UUID
               pointer: true
           - db_type: timestamptz
             go_type: time.Time
