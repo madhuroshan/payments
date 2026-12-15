@@ -26,6 +26,7 @@ services:
   nats:
     image: nats:2.11-alpine
     container_name: payments-nats
+    command: ["-js", "-m", "8222"]
     ports:
       - "4222:4222"
       - "8222:8222"
