@@ -9,7 +9,7 @@ VALUES ($1, $2, $3, $4, $5)
 RETURNING *;
 
 
--- name: ListEntriesByAccount: many
+-- name: ListEntriesByAccount :many
 -- Newest First, one page at a time. pass the last id you saw as before_id to get the next page.
 SELECT * FROM entries
 WHERE account_id = @account_id 
